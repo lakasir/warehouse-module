@@ -50,7 +50,7 @@ class CreateProductionRecipe extends CreateRecord
             Repeater::make('raw_materials')
                 ->label(__('Warehouse::app.form.recipes'))
                 ->default([])
-                ->addActionLabel(__('Add to recipes'))
+                ->addActionLabel(__('Warehouse::app.production_recipe.add_ingredient'))
                 ->minItems(1)
                 ->required()
                 ->distinct()
@@ -77,6 +77,6 @@ class CreateProductionRecipe extends CreateRecord
     {
         return Notification::make()
             ->success()
-            ->title(__('Recipe saved'));
+            ->title(__('Warehouse::app.production_recipe.saved'));
     }
 }

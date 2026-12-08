@@ -41,31 +41,40 @@ class ProductionBathcesRelationManager extends RelationManager
             ->recordTitleAttribute('code')
             ->columns([
                 Tables\Columns\TextColumn::make('code')
+                    ->label(__('Warehouse::app.production_batches.code'))
                     ->searchable(),
-                Tables\Columns\TextColumn::make('quantity_produced'),
+                Tables\Columns\TextColumn::make('quantity_produced')
+                    ->label(__('Warehouse::app.production_batches.quantity_produced')),
                 Tables\Columns\TextColumn::make('status')
-                    ->formatStateUsing(fn ($state) => str($state)->upper())
+                    ->label(__('Warehouse::app.production_batches.status'))
+                    ->formatStateUsing(fn ($state) => ProductionBatchType::label((string) $state))
                     ->badge()
                     ->color(fn ($state) => match ($state) {
                         ProductionBatchType::prepared => Color::Gray,
                         ProductionBatchType::started => 'primary',
                         ProductionBatchType::finished => 'success',
                     }),
-                PriceTextColumn::make('total_cost'),
-                PriceTextColumn::make('added_cost'),
+                PriceTextColumn::make('total_cost')
+                    ->label(__('Warehouse::app.production_batches.total_cost')),
+                PriceTextColumn::make('added_cost')
+                    ->label(__('Warehouse::app.production_batches.added_cost')),
                 Tables\Columns\TextColumn::make('margin')
+                    ->label(__('Warehouse::app.production_batches.margin'))
                     ->suffix('%'),
                 Tables\Columns\TextColumn::make('complete_price')
+                    ->label(__('Warehouse::app.production_batches.complete_price'))
                     ->formatStateUsing(fn ($state) => $state ? __('Yes') : __('No'))
                     ->color(fn ($state) => match ((bool) $state) {
                         false => 'primary',
                         true => 'success',
                     }),
-                PriceTextColumn::make('estimation_selling_price'),
+                PriceTextColumn::make('estimation_selling_price')
+                    ->label(__('Warehouse::app.production_batches.estimation_selling_price')),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->options(ProductionBatchType::all()),
+                    ->label(__('Warehouse::app.production_batches.status'))
+                    ->options(ProductionBatchType::labels()),
             ])
             ->deferFilters()
             ->actions([
@@ -75,9 +84,10 @@ class ProductionBathcesRelationManager extends RelationManager
                     ->closeModalByClickingAway(false)
                     ->form([
                         Select::make('status')
+                            ->label(__('Warehouse::app.production_batches.status'))
                             ->required()
                             ->default(fn ($record) => $record->status)
-                            ->options(ProductionBatchType::all()),
+                            ->options(ProductionBatchType::labels()),
                     ])
                     ->action(function (array $data, ProductionBatch $productionBatch, StockService $stockService) {
                         DB::transaction(function () use ($data, $productionBatch, $stockService) {

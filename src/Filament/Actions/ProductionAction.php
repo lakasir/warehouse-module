@@ -77,7 +77,7 @@ class ProductionAction
                     ->readOnly()
                     ->default($porsiCost)
                     ->formatStateUsing(fn ($state) => $state ?? $porsiCost)
-                    ->helperText(__('Recipe cost for the whole batch at the quantity produced'))
+                    ->helperText(__('Warehouse::app.production_batches.total_cost_helper'))
                     ->label(__('Warehouse::app.production_batches.total_cost_placeholder')),
                 PriceInput::make('added_cost')
                     ->label(__('Warehouse::app.production_batches.added_cost'))
@@ -104,7 +104,7 @@ class ProductionAction
                         .' <span class="text-sm font-normal">/ '.strtoupper((string) $product?->unit).'</span></p>'
                     );
                 })
-                ->label(__('HPP per unit')),
+                ->label(__('Warehouse::app.production_batches.hpp_per_unit')),
             Placeholder::make('total_cost_placeholder_content')
                 ->content(function (Get $get) use ($porsiCost) {
                     $qty = max(1, (int) $get('quantity_produced'));

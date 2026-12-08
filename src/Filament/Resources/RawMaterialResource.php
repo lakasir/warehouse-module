@@ -26,6 +26,16 @@ class RawMaterialResource extends ModuleResource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    public static function getLabel(): ?string
+    {
+        return __('Warehouse::app.raw_material.title');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Warehouse::app.raw_material.title');
+    }
+
     /**
      * Derive the base-unit figures from the purchase, mirroring the
      * `base_qty = input_qty * factor` and `price_per_base_unit = harga_total / base_qty`
@@ -74,12 +84,12 @@ class RawMaterialResource extends ModuleResource
                 ->unique(
                     ignoreRecord: true
                 )
-                ->hint(__('Leave it blank to auto generate'))
+                ->hint(__('Warehouse::app.raw_material.sku_hint'))
                 ->translateLabel(),
 
             TextInput::make('input_qty')
-                ->label(__('Purchase quantity'))
-                ->helperText(__('How much you bought, e.g. 1 for 1 kg, 25 for 25 kg'))
+                ->label(__('Warehouse::app.raw_material.purchase_quantity'))
+                ->helperText(__('Warehouse::app.raw_material.purchase_quantity_helper'))
                 ->numeric()
                 ->minValue(0)
                 ->live(onBlur: true)
@@ -87,14 +97,14 @@ class RawMaterialResource extends ModuleResource
                 ->columnSpan(1)
                 ->required(),
             TextInput::make('input_unit')
-                ->label(__('Purchase unit'))
-                ->helperText(__('kg, g, l, ml, pcs, pack, tabung, masakan…'))
+                ->label(__('Warehouse::app.raw_material.purchase_unit'))
+                ->helperText(__('Warehouse::app.raw_material.purchase_unit_helper'))
                 ->live(onBlur: true)
                 ->afterStateUpdated(fn (Get $get, Set $set) => self::syncBasePricing($get, $set))
                 ->columnSpan(1)
                 ->required(),
             TextInput::make('harga_total')
-                ->label(__('Total price paid'))
+                ->label(__('Warehouse::app.raw_material.total_price_paid'))
                 ->mask(RawJs::make('$money($input)'))
                 ->stripCharacters(',')
                 ->numeric()
@@ -105,25 +115,25 @@ class RawMaterialResource extends ModuleResource
                 ->required(),
 
             TextInput::make('base_quantity_override')
-                ->label(__('Unpacked quantity (for packs)'))
-                ->helperText(__('Only for packaged goods: how many base units one purchase yields, e.g. 1 pack = 24 pcs. Leave blank for kg/g/l/ml.'))
+                ->label(__('Warehouse::app.raw_material.unpacked_quantity'))
+                ->helperText(__('Warehouse::app.raw_material.unpacked_quantity_helper'))
                 ->numeric()
                 ->live(onBlur: true)
                 ->afterStateUpdated(fn (Get $get, Set $set) => self::syncBasePricing($get, $set))
                 ->columnSpan(1),
             TextInput::make('base_qty')
-                ->label(__('Quantity in base unit'))
+                ->label(__('Warehouse::app.raw_material.base_quantity'))
                 ->disabled()
                 ->dehydrated()
                 ->numeric()
                 ->columnSpan(1),
             TextInput::make('base_unit')
-                ->label(__('Base unit'))
+                ->label(__('Warehouse::app.raw_material.base_unit'))
                 ->disabled()
                 ->dehydrated()
                 ->columnSpan(1),
             TextInput::make('price_per_base_unit')
-                ->label(__('Price per base unit'))
+                ->label(__('Warehouse::app.raw_material.price_per_base_unit'))
                 ->disabled()
                 ->dehydrated()
                 ->numeric()
@@ -131,8 +141,8 @@ class RawMaterialResource extends ModuleResource
                 ->columnSpan(1),
 
             TextInput::make('quantity')
-                ->label(__('Stock on hand'))
-                ->helperText(__('In the base unit shown above'))
+                ->label(__('Warehouse::app.raw_material.stock_on_hand'))
+                ->helperText(__('Warehouse::app.raw_material.stock_on_hand_helper'))
                 ->translateLabel()
                 ->numeric()
                 ->required(),
@@ -156,30 +166,30 @@ class RawMaterialResource extends ModuleResource
                     ->searchable()
                     ->translateLabel(),
                 TextColumn::make('quantity')
-                    ->label(__('Stock on hand'))
+                    ->label(__('Warehouse::app.raw_material.stock_on_hand'))
                     ->suffix(fn (RawMaterial $record) => ' '.str($record->base_unit)->upper()),
                 TextColumn::make('purchase')
-                    ->label(__('Purchase'))
+                    ->label(__('Warehouse::app.raw_material.purchase'))
                     ->getStateUsing(fn (RawMaterial $record) => sprintf(
                         '%s %s',
                         (float) $record->input_qty,
                         str($record->input_unit)->upper(),
                     )),
                 TextColumn::make('harga_total')
-                    ->label(__('Total price'))
+                    ->label(__('Warehouse::app.raw_material.total_price'))
                     ->money(
                         currency: Setting::get('currency', 'IDR'),
                         locale: Profile::get()->locale
                     ),
                 TextColumn::make('base_qty')
-                    ->label(__('Base quantity'))
+                    ->label(__('Warehouse::app.raw_material.base_quantity_column'))
                     ->getStateUsing(fn (RawMaterial $record) => sprintf(
                         '%s %s',
                         (float) $record->base_qty,
                         str($record->base_unit)->upper(),
                     )),
                 TextColumn::make('price_per_base_unit')
-                    ->label(__('Price per base unit'))
+                    ->label(__('Warehouse::app.raw_material.price_per_base_unit'))
                     ->money(
                         currency: Setting::get('currency', 'IDR'),
                         locale: Profile::get()->locale
@@ -190,7 +200,7 @@ class RawMaterialResource extends ModuleResource
                 Tables\Actions\DeleteAction::make()
                     ->disabled(fn (RawMaterial $record) => self::isUsedInRecipe($record))
                     ->tooltip(fn (RawMaterial $record) => self::isUsedInRecipe($record)
-                        ? __('Used by a product recipe; remove it there first')
+                        ? __('Warehouse::app.raw_material.used_by_recipe')
                         : null),
             ])
             ->bulkActions([
@@ -205,7 +215,7 @@ class RawMaterialResource extends ModuleResource
 
                             Notification::make()
                                 ->danger()
-                                ->title(__('Some raw materials are used by product recipes'))
+                                ->title(__('Warehouse::app.raw_material.used_by_recipes'))
                                 ->body($used->pluck('name')->implode(', '))
                                 ->send();
 

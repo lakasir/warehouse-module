@@ -11,6 +11,7 @@ use Modules\Warehouse\Filament\Actions\ProductionAction;
 use Modules\Warehouse\Filament\Resources\ProductionRecipeResource;
 use Modules\Warehouse\Filament\Resources\ProductionRecipeResource\RelationManagers\ProductionBathcesRelationManager;
 use Modules\Warehouse\Filament\Resources\ProductionRecipeResource\RelationManagers\ProductionRecipeItemsRelationManager;
+use Modules\Warehouse\Models\ProductionRecipe;
 
 class ViewProductionRecipe extends ViewRecord
 {
@@ -30,7 +31,7 @@ class ViewProductionRecipe extends ViewRecord
     {
         return [
             Action::make('rename')
-                ->label(__('Rename'))
+                ->label(__('Warehouse::app.production_recipe.rename'))
                 ->icon('heroicon-o-pencil-square')
                 ->form([
                     TextInput::make('name')

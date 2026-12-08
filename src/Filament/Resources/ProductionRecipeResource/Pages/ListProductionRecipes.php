@@ -14,7 +14,7 @@ class ListProductionRecipes extends ListRecords
     {
         return [
             Actions\CreateAction::make()
-                ->label(__('Add recipe')),
+                ->label(__('Warehouse::app.production_recipe.add')),
         ];
     }
 }

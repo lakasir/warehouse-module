@@ -28,12 +28,13 @@ class ProductionRecipeItemsRelationManager extends RelationManager
     {
         return [
             Select::make('raw_material_id')
+                ->label(__('Warehouse::app.production_recipe.raw_material'))
                 ->live(debounce: 500)
                 ->searchable()
                 ->options(fn (?ProductionRecipeItem $record, mixed $livewire = null) => self::availableRawMaterials($record, $livewire))
                 ->rule(fn (?ProductionRecipeItem $record, mixed $livewire = null) => function (string $attribute, $value, \Closure $fail) use ($record, $livewire) {
                     if (self::isAlreadyOnRecipe((int) $value, $record, $livewire)) {
-                        $fail(__('This raw material is already on the recipe.'));
+                        $fail(__('Warehouse::app.production_recipe.already_on_recipe'));
                     }
                 })
                 ->required()
@@ -42,7 +43,7 @@ class ProductionRecipeItemsRelationManager extends RelationManager
                     return RawMaterial::create($data)->id;
                 })
                 ->afterStateUpdated(function ($state, Get $get, Set $set) {
-                    $rawMaterial = RawMaterial::find($state);
+                    $rawMaterial = RawMaterial::query()->find($state);
 
                     if (! $rawMaterial) {
                         $set('quantity_unit', null);
@@ -58,16 +59,12 @@ class ProductionRecipeItemsRelationManager extends RelationManager
                     );
                 }),
             TextInput::make('quantity_required')
-                ->suffix(function (Get $get) {
-                    $unit = RawMaterial::query()
-                        ->find($get('raw_material_id'));
-
-                    return str($get('quantity_unit') ?? $unit?->base_unit)?->upper();
-                })
-                ->live()
+                ->label(__('Warehouse::app.production_recipe.quantity_required'))
+                ->suffix(fn (Get $get) => str($get('quantity_unit'))->upper())
                 ->numeric()
+                ->live(onBlur: true)
                 ->afterStateUpdated(function ($get, $set, $state) {
-                    $rawMaterial = RawMaterial::find($get('raw_material_id'));
+                    $rawMaterial = RawMaterial::query()->find($get('raw_material_id'));
 
                     if (! $rawMaterial) {
                         return;
@@ -80,11 +77,11 @@ class ProductionRecipeItemsRelationManager extends RelationManager
                 })
                 ->required(),
             Select::make('quantity_unit')
-                ->label(__('Unit'))
+                ->label(__('Warehouse::app.production_recipe.unit'))
                 ->options(fn (Get $get) => RawMaterial::unitOptions($get('raw_material_id')))
                 ->live()
                 ->afterStateUpdated(function ($get, $set, $state) {
-                    $rawMaterial = RawMaterial::find($get('raw_material_id'));
+                    $rawMaterial = RawMaterial::query()->find($get('raw_material_id'));
 
                     if (! $rawMaterial) {
                         return;
@@ -96,7 +93,9 @@ class ProductionRecipeItemsRelationManager extends RelationManager
                     ));
                 }),
             PriceInput::make('price_per_need')
+                ->label(__('Warehouse::app.production_recipe.price_per_need'))
                 ->readOnly()
+                ->dehydrated(false)
                 ->formatStateUsing(function ($state, ?ProductionRecipeItem $record) {
                     if ($record?->exists && $record->rawMaterial) {
                         return $record->rawMaterial->costFor(
@@ -153,7 +152,7 @@ class ProductionRecipeItemsRelationManager extends RelationManager
         } catch (UniqueConstraintViolationException) {
             Notification::make()
                 ->danger()
-                ->title(__('This raw material is already on the recipe.'))
+                ->title(__('Warehouse::app.production_recipe.already_on_recipe'))
                 ->send();
         }
     }
@@ -202,13 +201,16 @@ class ProductionRecipeItemsRelationManager extends RelationManager
             ])
             ->headerActions([
                 CreateAction::make()
+                    ->label(__('Warehouse::app.production_recipe.add_ingredient'))
+                    ->modalHeading(__('Warehouse::app.production_recipe.add_ingredient'))
                     ->mutateFormDataUsing(fn (array $data) => array_merge($data, [
                         'production_recipe_id' => $this->getOwnerRecord()->getKey(),
                     ])),
             ])
             ->actions([
                 Tables\Actions\EditAction::make()
-                    ->label(__('Edit')),
+                    ->label(__('Edit'))
+                    ->modalHeading(__('Warehouse::app.production_recipe.ingredients')),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
