@@ -91,13 +91,7 @@ class RawMaterial extends Model
             return null;
         }
 
-        $fromTable = Unit::query()->where('name', $unit)->value('factor');
-
-        if ($fromTable !== null) {
-            return (float) $fromTable;
-        }
-
-        return self::DEFAULT_UNIT_FACTORS[$unit]['factor'] ?? null;
+        return Unit::factor($unit) ?? self::DEFAULT_UNIT_FACTORS[$unit]['factor'] ?? null;
     }
 
     public static function unitFamily(?string $unit): ?string
@@ -108,13 +102,7 @@ class RawMaterial extends Model
             return null;
         }
 
-        $fromTable = Unit::query()->where('name', $unit)->value('family');
-
-        if ($fromTable !== null) {
-            return $fromTable;
-        }
-
-        return self::DEFAULT_UNIT_FACTORS[$unit]['family'] ?? null;
+        return Unit::family($unit) ?? self::DEFAULT_UNIT_FACTORS[$unit]['family'] ?? null;
     }
 
     /**
@@ -132,22 +120,27 @@ class RawMaterial extends Model
             return $own === null ? [] : [$own => strtoupper($own)];
         }
 
-        $options = Unit::query()
-            ->where('family', $family)
-            ->orderBy('factor')
-            ->pluck('name')
-            ->all();
+        $factors = [];
 
-        if ($options === []) {
-            $options = array_keys(array_filter(
-                self::DEFAULT_UNIT_FACTORS,
-                fn (array $definition) => $definition['family'] === $family,
-            ));
+        foreach (Unit::map() as $name => $definition) {
+            if ($definition['family'] === $family) {
+                $factors[$name] = $definition['factor'];
+            }
         }
 
-        return collect($options)
-            ->mapWithKeys(fn (string $unit) => [$unit => strtoupper($unit)])
-            ->all();
+        if ($factors === []) {
+            foreach (self::DEFAULT_UNIT_FACTORS as $name => $definition) {
+                if ($definition['family'] === $family) {
+                    $factors[$name] = $definition['factor'];
+                }
+            }
+        }
+
+        asort($factors);
+
+        $units = array_keys($factors);
+
+        return array_combine($units, array_map(fn (string $unit) => strtoupper($unit), $units));
     }
 
     /**
